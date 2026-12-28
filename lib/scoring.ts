@@ -49,6 +49,15 @@ export function scorePlayers(
   config: Record<string, number>
 ): PlayerScore[] {
   const bonus = config["GAMES_BONUS"] ?? 0;
+  const eliminated = new Set(
+    resolved.flatMap((s) =>
+      s.winner
+        ? [s.resolvedTeam1, s.resolvedTeam2]
+            .map(norm)
+            .filter((t) => t && t !== norm(s.winner))
+        : []
+    )
+  );
   const picksByPlayer = new Map<number, Map<string, PickRow>>();
   for (const p of picks) {
     if (!picksByPlayer.has(p.player_id)) picksByPlayer.set(p.player_id, new Map());
@@ -89,12 +98,7 @@ export function scorePlayers(
       } else {
         perSeries[series.id] = 0;
         if (pick) {
-          const pickedTeam = norm(pick.winner);
-          const t1 = norm(series.resolvedTeam1);
-          const t2 = norm(series.resolvedTeam2);
-          const teamStillAlive =
-            (!t1 && !t2) || pickedTeam === t1 || pickedTeam === t2;
-          if (teamStillAlive) {
+          if (!eliminated.has(norm(pick.winner))) {
             maxRemaining += roundPts + bonus;
           }
         } else {

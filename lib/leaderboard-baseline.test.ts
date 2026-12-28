@@ -14,9 +14,9 @@ import { norm, TEAMS } from "./teams";
 type BaselineRow = (typeof baseline)[number];
 
 describe("playoff results integrity", () => {
-  it("has 14 completed series and SCF still open", () => {
-    expect(Object.keys(PLAYOFF_RESULTS)).toHaveLength(14);
-    expect(PLAYOFF_RESULTS).not.toHaveProperty("SCF");
+  it("has all 15 series, with Carolina champions", () => {
+    expect(Object.keys(PLAYOFF_RESULTS)).toHaveLength(15);
+    expect(PLAYOFF_RESULTS.SCF).toEqual({ winner: "Carolina Hurricanes", games: 6 });
   });
 
   it("uses valid round 1 matchups from the 2026 bracket", () => {
@@ -35,8 +35,7 @@ describe("playoff results integrity", () => {
     const scf = resolved.find((s) => s.id === "SCF")!;
     expect(scf.resolvedTeam1).toBe("Carolina Hurricanes");
     expect(scf.resolvedTeam2).toBe("Vegas Golden Knights");
-    expect(scf.winner).toBeNull();
-    expect(resolved.filter((s) => s.winner).length).toBe(14);
+    expect(resolved.filter((s) => s.winner).length).toBe(15);
   });
 
   it("only awards winners that were in each series", () => {
@@ -90,11 +89,15 @@ describe("leaderboard baseline (27 Excel players)", () => {
     const scores = await scoreAll();
     const ranked = [...scores].sort((a, b) => b.total - a.total);
     expect(ranked[0]!.player.name).toBe("Jay");
-    expect(ranked[0]!.total).toBe(18);
+    expect(ranked[0]!.total).toBe(28);
   });
 
-  it("awards no SCF points while the Final is undecided", async () => {
+  it("gives the Final's points only to people who picked Carolina", async () => {
     const scores = await scoreAll();
-    expect(scores.every((s) => s.perRound.SCF === 0)).toBe(true);
+    const picks = getPoolPicks();
+    for (const s of scores) {
+      const pick = picks.find((p) => p.player_id === s.player.id && p.series_id === "SCF");
+      expect(s.perRound.SCF).toBe(pick?.winner === "Carolina Hurricanes" ? 8 : 0);
+    }
   });
 });

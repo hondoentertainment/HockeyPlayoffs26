@@ -1,9 +1,4 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  distDir: "dist",
-  experimental: {
-    serverActions: { allowedOrigins: ["*"] }
-  }
-};
+const nextConfig = { distDir: "dist" };
 
 module.exports = nextConfig;

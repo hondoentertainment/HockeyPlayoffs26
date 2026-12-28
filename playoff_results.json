@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-05-29",
+  "season": 2026,
   "round1Matchups": {
     "E1": ["Carolina Hurricanes", "Ottawa Senators"],
     "E2": ["Pittsburgh Penguins", "Philadelphia Flyers"],
@@ -24,12 +24,7 @@
     "W5": { "winner": "Colorado Avalanche", "games": 5 },
     "W6": { "winner": "Vegas Golden Knights", "games": 6 },
     "E7": { "winner": "Carolina Hurricanes", "games": 5 },
-    "W7": { "winner": "Vegas Golden Knights", "games": 4 }
-  },
-  "stanleyCupFinal": {
-    "headline": "Stanley Cup Final",
-    "matchup": "Carolina Hurricanes vs. Vegas Golden Knights",
-    "recap": "Carolina clinched the East with a 6-1 win over Montreal in Game 5 on May 29.",
-    "nextGame": "Game 1 — Tuesday, June 2 at Carolina (8 p.m. ET, ABC)"
+    "W7": { "winner": "Vegas Golden Knights", "games": 4 },
+    "SCF": { "winner": "Carolina Hurricanes", "games": 6 }
   }
 }

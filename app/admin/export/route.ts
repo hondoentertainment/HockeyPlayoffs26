@@ -51,7 +51,7 @@ export async function GET() {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition":
-        'attachment; filename="nhl-playoffs-2026-leaderboard.csv"'
+        `attachment; filename="nhl-playoffs-${config.SEASON}-leaderboard.csv"`
     }
   });
 }
