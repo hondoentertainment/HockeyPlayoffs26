@@ -9,7 +9,9 @@ export default function AdminLoginPage({
     <section className="max-w-sm">
       <h1 className="text-2xl font-bold mb-4">Admin login</h1>
       {searchParams.error && (
-        <p className="mb-3 text-sm text-red-600">Wrong password.</p>
+        <p className="mb-3 text-sm text-red-600">{searchParams.error === "setup"
+            ? "Set ADMIN_PASSWORD and ADMIN_COOKIE_SECRET (16 or more characters) on the server first."
+            : "Wrong password."}</p>
       )}
       <form action={loginAction} className="space-y-3">
         <input

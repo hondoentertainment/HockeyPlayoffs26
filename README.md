@@ -1,142 +1,87 @@
-# NHL Playoffs 2026 — Bracket Pool
+# NHL Playoff Bracket Pool
 
-Two ways to run a bracket pool for the 2026 NHL playoffs:
+Two ways to run a playoff bracket pool, from the same series and scoring:
 
-1. **Web app** (`app/`, `lib/`) — a Next.js + Postgres pool hosted on Vercel.
-   Players submit picks online, admin enters series results, leaderboard
-   updates live.
-2. **Excel workbook** (`build_bracket.py` →
-   `NHL_Playoffs_2026_Bracket_Scorer.xlsx`) — a self-contained spreadsheet
-   for offline scoring. See "Excel workbook" below.
+1. **Web app.** People enter picks on the site, results come from the NHL or the admin page, and
+   the leaderboard updates as series end.
+2. **Excel workbook.** Type in everyone's paper brackets and it scores them. No server needed.
+
+## Scoring
+
+| Round             | Points |
+| ----------------- | -----: |
+| Round 1           |      1 |
+| Round 2           |      2 |
+| Conference Final  |      4 |
+| Stanley Cup Final |      8 |
+
+The right number of games is worth 1 more, only when the winner is right too. The admin page and the
+Config sheet can change all of these.
 
 ## Web app
 
-### Stack
+Next.js 14, Postgres, Tailwind.
 
-- Next.js 14 (App Router) + TypeScript + Tailwind
-- Postgres via `@neondatabase/serverless` (works with Vercel's Neon
-  integration or any Postgres URL)
-- Server actions for all mutations; admin gated by a single shared password
+| Page | What it does |
+| --- | --- |
+| `/` | Leaderboard: points, chance of finishing first, points still possible |
+| `/bracket` | The official bracket |
+| `/picks` | Enter a bracket. A name and an edit code let someone change their picks until the lock |
+| `/picks/[name]` | One person's picks and points, hidden from others until picks lock |
+| `/history` | Final standings of earlier seasons |
+| `/admin` | Matchups, results, picks lock, scoring, CSV export, next season |
 
-### Pages
+### Each spring
 
-- `/` — leaderboard (rank, totals, per-round breakdown, max possible)
-- `/bracket` — bracket view, fills in later rounds as winners are entered
-- `/picks` — player submits picks (name + winner + games for each series).
-  Re-submitting with the same name updates picks.
-- `/picks/[name]` — read-only view of one player's picks and per-series score
-- `/admin` — password-gated; sets R1 matchups, enters series results, edits
-  scoring config
+1. On `/admin`, **Start the next season**. The old standings move to Past Seasons and the site is
+   emptied.
+2. When the NHL has set the first round in April, choose **Update from the NHL**, or let the daily
+   update do it. Picks open by themselves once the matchups are in.
+3. **Lock picks** before the first game. This is the only thing that stops late entries.
+4. Results fill in once a day, or whenever you choose **Update from the NHL**. You can also enter
+   them by hand. The NHL update only fills in what is empty, so your own entries win.
 
-### Scoring
+### Run it locally
 
-Defaults (editable on `/admin`):
+Needs Node 20 or newer.
 
-| Round              | Points |
-|--------------------|-------:|
-| Round 1            |      1 |
-| Round 2            |      2 |
-| Conference Final   |      4 |
-| Stanley Cup Final  |      8 |
-
-Plus **+1 bonus** for picking the correct number of games (4–7), only when
-the winner pick was also correct. Tiebreaker: most correct winners, then
-alphabetical.
-
-### Local development
-
-```
+```bash
 npm install
-cp .env.example .env.local   # fill in DATABASE_URL + ADMIN_PASSWORD + ADMIN_COOKIE_SECRET
 npm run dev
 ```
 
-The schema is created on first DB call (idempotent `CREATE TABLE IF NOT
-EXISTS` + series seed).
+With no database the site shows the finished 2026 pool, read-only. To take entries, copy
+`.env.example` to `.env.local` and fill it in. Any Postgres works, including one on your machine. The
+tables are created on the first request.
+
+`npm run lint`, `npm test` and `npm run build` are the checks.
 
 ### Deploy to Vercel
 
-1. Push this repo to GitHub.
-2. In Vercel, **Add New → Project**, import the repo. Framework auto-detects
-   as Next.js.
-3. **Storage tab → Create → Postgres** (Neon). Vercel injects
-   `DATABASE_URL` automatically.
-4. **Settings → Environment Variables**, add:
-   - `ADMIN_PASSWORD` — what you'll type at `/admin/login`
-   - `ADMIN_COOKIE_SECRET` — any 32+ char random string
-5. **Deploy**. First request to any page initializes the schema.
-6. Visit `/admin/login`, sign in, set R1 matchups. Share the public URL.
+1. Import the repository.
+2. **Storage → Create → Postgres** (Neon). Vercel sets `DATABASE_URL`.
+3. Add these environment variables, then deploy:
+   - `ADMIN_PASSWORD`: what you type at `/admin/login`
+   - `ADMIN_COOKIE_SECRET`: any random string of 32 or more characters
+   - `CRON_SECRET`: any long random string. Optional, turns on the daily NHL update
 
 ## Excel workbook
 
-If you'd rather run the pool out of a spreadsheet, the original generator is
-still here:
-
-```
-pip install openpyxl
-python3 build_bracket.py     # writes NHL_Playoffs_2026_Bracket_Scorer.xlsx
+```bash
+pip install -r requirements.txt
+python3 build_bracket.py          # the season in playoff_results.json
+python3 build_bracket.py 2027     # an empty workbook for another season
 ```
 
-Open the workbook in Excel / Sheets / LibreOffice. Yellow cells = type here,
-green = auto-filled. See `CLAUDE.md` for structural notes if you plan to
-modify `build_bracket.py`.
-# NHL Playoffs 2026 — Bracket Scorer
+Open the file in Excel, Google Sheets or LibreOffice. Yellow cells are for typing and green cells fill
+themselves in.
 
-An Excel workbook that tracks the 2026 NHL playoffs bracket and automatically
-scores physical brackets submitted by players.
+- **Bracket**: teams, winners and game counts. Later rounds fill in from earlier winners.
+- **Picks**: one block of columns per player, with room for 20.
+- **Scores** and **Leaderboard**: automatic. Ties go to the closest guess of total goals in the Final.
+- **Config**: points and the picks lock, which only colors the cells. To enforce it, protect the sheet.
 
-## Files
+For more than 20 players, raise `NUM_PLAYERS` in `build_bracket.py` and run it again. That makes an
+empty workbook, so do it before typing anything in.
 
-- **`NHL_Playoffs_2026_Bracket_Scorer.xlsx`** — open this in Excel / Google
-  Sheets / LibreOffice Calc. This is the file you actually use.
-- **`build_bracket.py`** — regenerates the workbook from scratch. Only needed
-  if you want to change the structure. Run with:
-  ```
-  pip install openpyxl
-  python3 build_bracket.py
-  ```
-
-## How to use
-
-The workbook has six sheets:
-
-1. **Instructions** — cheat sheet inside the file.
-2. **Bracket** — Round 1 matchups are pre-populated with the 2026 field; edit
-   in place if any are wrong. Enter the winner + games of each series as the
-   playoffs play out. Round 2, Conference Finals, and the Stanley Cup Final
-   fill in their team slots automatically. A **Status** column shows each
-   series as *Not Set* / *In Progress* / *Final*. Scroll to the bottom row to
-   enter the actual Cup-Final total goals for the tiebreaker. *Yellow cells
-   = type here, green cells = auto-filled.*
-3. **Picks** — one column block per player (20 slots pre-built). Type each
-   player's name in row 1, then enter their Winner pick (dropdown, limited
-   to the two teams in that series) and Games pick for every series. Last
-   row: each player enters a Cup-Final total-goals guess — used to break
-   ties.
-4. **Scores** — fully automatic. Points-per-series, TOTAL row, per-round
-   subtotals, and a color-scaled heatmap.
-5. **Leaderboard** — live ranking. Ties broken by closeness of the
-   total-goals guess (`|guess − actual|`, lower wins).
-6. **Config** — point values, the games-bonus, and a `PICKS_LOCKED` toggle.
-   When set to TRUE, all pick cells turn peach as a visual lock indicator.
-   For hard enforcement, right-click the Picks tab → Protect Sheet.
-
-## Scoring (defaults, editable in the Config sheet)
-
-| Round              | Points for correct winner |
-|--------------------|--------------------------:|
-| Round 1            | 1                         |
-| Round 2            | 2                         |
-| Conference Final   | 4                         |
-| Stanley Cup Final  | 8                         |
-
-Plus a **+1 bonus** for picking the correct number of games (4–7), awarded
-only when the series winner pick was also correct.
-
-## Adding more players
-
-The workbook comes with 20 player slots. To add more, on both the **Picks**
-and **Scores** sheets, select the last player's column block and drag-copy it
-to the right. The formulas are relative and will adjust. Or rerun
-`build_bracket.py` with a larger `NUM_PLAYERS` value — note that will reset
-all entered data.
+`pytest` checks the workbook.

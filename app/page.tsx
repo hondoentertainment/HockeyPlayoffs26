@@ -13,7 +13,6 @@ import {
   getAllSeries,
   getConfig
 } from "@/lib/db";
-import { POOL_PARTICIPANT_COUNT } from "@/lib/pool-participants";
 import {
   resolveSeries,
   scorePlayers,
@@ -68,23 +67,21 @@ export default async function LeaderboardPage() {
     <section>
       <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-playoff">Leaderboard</h1>
+          <h1 className="text-2xl font-bold text-playoff">
+            {config.SEASON} leaderboard
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
             Ranked by simulated win probability, then total points.
-            {rows.length === POOL_PARTICIPANT_COUNT && (
-              <span className="text-slate-500">
-                {" "}
-                · {POOL_PARTICIPANT_COUNT} players from Excel import
-              </span>
-            )}
           </p>
         </div>
-        <Link
-          href="/picks"
-          className="inline-flex items-center justify-center rounded-lg bg-playoff px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-playoff/90"
-        >
-          Submit picks
-        </Link>
+        {!config.PICKS_LOCKED && (
+          <Link
+            href="/picks"
+            className="inline-flex items-center justify-center rounded-lg bg-playoff px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-playoff/90"
+          >
+            Submit picks
+          </Link>
+        )}
       </div>
 
       {rows.length === 0 ? (

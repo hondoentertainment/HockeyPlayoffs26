@@ -1,6 +1,7 @@
 """
-Generates NHL_Playoffs_2026_Bracket_Scorer.xlsx — an Excel workbook that:
-  1. Tracks the 2026 NHL playoff bracket. Round 1 matchups are pre-populated;
+Generates NHL_Playoffs_<year>_Bracket_Scorer.xlsx — an Excel workbook that:
+  1. Tracks an NHL playoff bracket. Round 1 matchups are pre-populated when
+     playoff_results.json holds that season, and left blank to fill in otherwise;
      later-round team slots auto-fill from earlier winners.
   2. Stores each player's physical-bracket predictions (winner + games) plus a
      Cup-Final total-goals tiebreaker.
@@ -8,12 +9,13 @@ Generates NHL_Playoffs_2026_Bracket_Scorer.xlsx — an Excel workbook that:
      breaking ties by closeness of the total-goals guess.
   4. Supports a picks-lock toggle that prevents new pick entries once set.
 
-Run:  python3 build_bracket.py
-Output: NHL_Playoffs_2026_Bracket_Scorer.xlsx
+Run:  python3 build_bracket.py [YEAR]      (default: the season in playoff_results.json)
+Output: NHL_Playoffs_<year>_Bracket_Scorer.xlsx
 """
 
 import json
 import os
+import sys
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -58,16 +60,23 @@ ROUND_LABELS = _SERIES_DATA["roundLabels"]
 ROUND_ORDER = _SERIES_DATA["roundOrder"]
 DEFAULT_CONFIG = _SERIES_DATA["defaultConfig"]
 
-# 2026 NHL Playoffs Round 1 matchups (from playoff_results.json at repo root).
+# Round 1 matchups and results, from playoff_results.json at the repo root.
 _PLAYOFF_JSON_PATH = os.path.join(os.path.dirname(__file__), "playoff_results.json")
 with open(_PLAYOFF_JSON_PATH, "r", encoding="utf-8") as _pf:
     _PLAYOFF_DATA = json.load(_pf)
+
+SEASON = int(sys.argv[1]) if len(sys.argv) > 1 else _PLAYOFF_DATA["season"]
+if SEASON != _PLAYOFF_DATA["season"]:
+    _PLAYOFF_DATA = {"season": SEASON, "round1Matchups": {}, "results": {}}
 
 ROUND1_MATCHUPS = {
     sid: tuple(teams)
     for sid, teams in _PLAYOFF_DATA["round1Matchups"].items()
 }
 PLAYOFF_RESULTS = _PLAYOFF_DATA["results"]
+
+with open(os.path.join(os.path.dirname(__file__), "teams.json"), "r", encoding="utf-8") as _tf:
+    TEAMS = json.load(_tf)
 
 NUM_PLAYERS = 20
 
@@ -94,11 +103,11 @@ def write_instructions(ws):
     ws.title = "Instructions"
     ws.column_dimensions["A"].width = 115
     rows = [
-        ("NHL Playoffs 2026 — Bracket Scorer", HEADER_FONT, HEADER_FILL),
+        (f"NHL Playoffs {SEASON} — Bracket Scorer", HEADER_FONT, HEADER_FILL),
         ("", None, None),
         ("How to use this workbook", SUBHEADER_FONT, SUBHEADER_FILL),
         ("", None, None),
-        ("1. Bracket sheet — YELLOW cells are for input. GREEN cells auto-fill. Round 1 matchups are pre-populated; edit if the set differs.", None, None),
+        ("1. Bracket sheet — YELLOW cells are for input. GREEN cells auto-fill. Choose the Round 1 teams from the dropdowns if they are not filled in.", None, None),
         ("   • Enter the Winner and # of Games (4–7) for each series as it ends. The Status column shows Not Set / In Progress / Final.", None, None),
         ("   • Scroll to the last row to enter the ACTUAL Cup-Final total goals (tiebreaker) once the Final is over.", None, None),
         ("", None, None),
@@ -160,6 +169,13 @@ def write_config(wb, ws):
     dv.add(ws.cell(row=len(data) + 1, column=2))  # row for PICKS_LOCKED
 
 
+def write_teams(ws):
+    style_header(ws.cell(row=1, column=1, value="Team"))
+    ws.column_dimensions["A"].width = 26
+    for r, team in enumerate(TEAMS, start=2):
+        ws.cell(row=r, column=1, value=team)
+
+
 def write_bracket(wb, ws):
     ws.title = "Bracket"
     headers = ["Round", "Series", "Team 1", "Team 2", "Winner", "Games", "Status"]
@@ -169,6 +185,11 @@ def write_bracket(wb, ws):
         ws.column_dimensions[get_column_letter(i)].width = w
 
     row_of = {sid: idx for idx, (sid, *_rest) in enumerate(SERIES, start=2)}
+
+    dv_team = DataValidation(type="list", formula1=f"Teams!$A$2:$A${len(TEAMS) + 1}", allow_blank=True)
+    dv_team.error = "Choose a team from the list."
+    dv_team.errorTitle = "Unknown team"
+    ws.add_data_validation(dv_team)
 
     for sid, rnd, _pts, src1, src2 in SERIES:
         r = row_of[sid]
@@ -181,6 +202,7 @@ def write_bracket(wb, ws):
         t1 = ws.cell(row=r, column=3)
         if src1 is None:
             t1.fill = INPUT_FILL
+            dv_team.add(t1)
             if sid in ROUND1_MATCHUPS:
                 t1.value = ROUND1_MATCHUPS[sid][0]
         else:
@@ -190,6 +212,7 @@ def write_bracket(wb, ws):
         t2 = ws.cell(row=r, column=4)
         if src2 is None:
             t2.fill = INPUT_FILL
+            dv_team.add(t2)
             if sid in ROUND1_MATCHUPS:
                 t2.value = ROUND1_MATCHUPS[sid][1]
         else:
@@ -391,7 +414,7 @@ def write_scores(ws, picks_tb_row):
             r = first_series_row + i
             formula = (
                 f'=IF(Picks!C{r}="","",'
-                f'IF(Picks!{pick_w_letter}{r}=Picks!C{r},'
+                f'IF(UPPER(TRIM(Picks!{pick_w_letter}{r}))=UPPER(TRIM(Picks!C{r})),'
                 f'$C{r}+IF(AND(Picks!{pick_g_letter}{r}<>"",Picks!{pick_g_letter}{r}=Picks!D{r}),GAMES_BONUS,0),'
                 f'0))'
             )
@@ -549,10 +572,12 @@ def main():
     leaderboard_ws = wb.create_sheet("Leaderboard")
     write_leaderboard(leaderboard_ws, total_row, tiebreak_row)
 
-    desired = ["Instructions", "Bracket", "Picks", "Scores", "Leaderboard", "Config"]
+    write_teams(wb.create_sheet("Teams"))
+
+    desired = ["Instructions", "Bracket", "Picks", "Scores", "Leaderboard", "Config", "Teams"]
     wb._sheets = [wb[name] for name in desired]
 
-    out = "NHL_Playoffs_2026_Bracket_Scorer.xlsx"
+    out = f"NHL_Playoffs_{SEASON}_Bracket_Scorer.xlsx"
     wb.save(out)
     print(f"Wrote {out}")
 

@@ -13,32 +13,48 @@ const GAME_TO_SERIES: Record<string, string> = {
   g8: "E2",
   g9: "W5",
   g10: "W6",
-  g11: "E5",
-  g12: "E6",
+  g11: "E6",
+  g12: "E5",
   g13: "W7",
   g14: "E7",
   g15: "SCF"
 };
 
-const ABBR_TO_TEAM: Record<string, string> = {
+export const ABBR_TO_TEAM: Record<string, string> = {
   ANA: "Anaheim Ducks",
   BOS: "Boston Bruins",
   BUF: "Buffalo Sabres",
   CAR: "Carolina Hurricanes",
+  CBJ: "Columbus Blue Jackets",
+  CGY: "Calgary Flames",
+  CHI: "Chicago Blackhawks",
   COL: "Colorado Avalanche",
   DAL: "Dallas Stars",
+  DET: "Detroit Red Wings",
   EDM: "Edmonton Oilers",
+  FLA: "Florida Panthers",
   LAK: "Los Angeles Kings",
   MIN: "Minnesota Wild",
   MTL: "Montreal Canadiens",
+  NJD: "New Jersey Devils",
+  NSH: "Nashville Predators",
+  NYI: "New York Islanders",
+  NYR: "New York Rangers",
   OTT: "Ottawa Senators",
   PHI: "Philadelphia Flyers",
   PIT: "Pittsburgh Penguins",
+  SEA: "Seattle Kraken",
+  SJS: "San Jose Sharks",
+  STL: "St. Louis Blues",
   TBL: "Tampa Bay Lightning",
+  TOR: "Toronto Maple Leafs",
   UTA: "Utah Mammoth",
   UTH: "Utah Mammoth",
   UHC: "Utah Mammoth",
-  VGK: "Vegas Golden Knights"
+  VAN: "Vancouver Canucks",
+  VGK: "Vegas Golden Knights",
+  WPG: "Winnipeg Jets",
+  WSH: "Washington Capitals"
 };
 
 type PoolPlayer = {

@@ -1,24 +1,72 @@
 [
   {
     "name": "Jay",
-    "total": 18,
-    "correctWinners": 10,
-    "maxPossible": 27,
+    "total": 28,
+    "correctWinners": 12,
+    "maxPossible": 28,
     "perRound": {
       "R1": 6,
-      "R2": 4,
+      "R2": 6,
       "CF": 8,
-      "SCF": 0
+      "SCF": 8
+    }
+  },
+  {
+    "name": "James Jones",
+    "total": 23,
+    "correctWinners": 10,
+    "maxPossible": 23,
+    "perRound": {
+      "R1": 5,
+      "R2": 6,
+      "CF": 4,
+      "SCF": 8
+    }
+  },
+  {
+    "name": "CA Scott (Text)",
+    "total": 20,
+    "correctWinners": 8,
+    "maxPossible": 20,
+    "perRound": {
+      "R1": 4,
+      "R2": 4,
+      "CF": 4,
+      "SCF": 8
+    }
+  },
+  {
+    "name": "Mia",
+    "total": 19,
+    "correctWinners": 8,
+    "maxPossible": 19,
+    "perRound": {
+      "R1": 5,
+      "R2": 2,
+      "CF": 4,
+      "SCF": 8
     }
   },
   {
     "name": "Donn",
-    "total": 14,
-    "correctWinners": 9,
-    "maxPossible": 14,
+    "total": 16,
+    "correctWinners": 10,
+    "maxPossible": 16,
     "perRound": {
       "R1": 6,
-      "R2": 4,
+      "R2": 6,
+      "CF": 4,
+      "SCF": 0
+    }
+  },
+  {
+    "name": "Ali Hen",
+    "total": 15,
+    "correctWinners": 9,
+    "maxPossible": 15,
+    "perRound": {
+      "R1": 5,
+      "R2": 6,
       "CF": 4,
       "SCF": 0
     }
@@ -36,6 +84,18 @@
     }
   },
   {
+    "name": "Lamont",
+    "total": 14,
+    "correctWinners": 8,
+    "maxPossible": 14,
+    "perRound": {
+      "R1": 4,
+      "R2": 6,
+      "CF": 4,
+      "SCF": 0
+    }
+  },
+  {
     "name": "Bunny",
     "total": 13,
     "correctWinners": 8,
@@ -48,19 +108,19 @@
     }
   },
   {
-    "name": "James Jones",
-    "total": 13,
-    "correctWinners": 8,
-    "maxPossible": 22,
+    "name": "Cate",
+    "total": 12,
+    "correctWinners": 9,
+    "maxPossible": 12,
     "perRound": {
-      "R1": 5,
-      "R2": 4,
-      "CF": 4,
+      "R1": 6,
+      "R2": 6,
+      "CF": 0,
       "SCF": 0
     }
   },
   {
-    "name": "Lamont",
+    "name": "Kyle",
     "total": 12,
     "correctWinners": 7,
     "maxPossible": 12,
@@ -72,26 +132,38 @@
     }
   },
   {
-    "name": "Ali Hen",
-    "total": 11,
+    "name": "Pword",
+    "total": 12,
     "correctWinners": 7,
-    "maxPossible": 11,
+    "maxPossible": 12,
     "perRound": {
-      "R1": 5,
-      "R2": 2,
+      "R1": 4,
+      "R2": 4,
       "CF": 4,
       "SCF": 0
     }
   },
   {
-    "name": "CA Scott (Text)",
+    "name": "Audrey Jennings",
     "total": 10,
-    "correctWinners": 6,
-    "maxPossible": 19,
+    "correctWinners": 8,
+    "maxPossible": 10,
     "perRound": {
-      "R1": 4,
-      "R2": 2,
-      "CF": 4,
+      "R1": 6,
+      "R2": 4,
+      "CF": 0,
+      "SCF": 0
+    }
+  },
+  {
+    "name": "Owen Evans",
+    "total": 10,
+    "correctWinners": 8,
+    "maxPossible": 10,
+    "perRound": {
+      "R1": 6,
+      "R2": 4,
+      "CF": 0,
       "SCF": 0
     }
   },
@@ -108,54 +180,6 @@
     }
   },
   {
-    "name": "Kyle",
-    "total": 10,
-    "correctWinners": 6,
-    "maxPossible": 10,
-    "perRound": {
-      "R1": 4,
-      "R2": 2,
-      "CF": 4,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Mia",
-    "total": 9,
-    "correctWinners": 6,
-    "maxPossible": 18,
-    "perRound": {
-      "R1": 5,
-      "R2": 0,
-      "CF": 4,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Audrey Jennings",
-    "total": 8,
-    "correctWinners": 7,
-    "maxPossible": 8,
-    "perRound": {
-      "R1": 6,
-      "R2": 2,
-      "CF": 0,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Cate",
-    "total": 8,
-    "correctWinners": 7,
-    "maxPossible": 8,
-    "perRound": {
-      "R1": 6,
-      "R2": 2,
-      "CF": 0,
-      "SCF": 0
-    }
-  },
-  {
     "name": "Justin C",
     "total": 8,
     "correctWinners": 7,
@@ -168,10 +192,22 @@
     }
   },
   {
+    "name": "Matt Mcpherson",
+    "total": 8,
+    "correctWinners": 6,
+    "maxPossible": 8,
+    "perRound": {
+      "R1": 4,
+      "R2": 4,
+      "CF": 0,
+      "SCF": 0
+    }
+  },
+  {
     "name": "Natalie B",
     "total": 8,
     "correctWinners": 4,
-    "maxPossible": 17,
+    "maxPossible": 8,
     "perRound": {
       "R1": 2,
       "R2": 2,
@@ -180,26 +216,14 @@
     }
   },
   {
-    "name": "Owen Evans",
-    "total": 8,
-    "correctWinners": 7,
-    "maxPossible": 8,
+    "name": "Hockey Steve",
+    "total": 7,
+    "correctWinners": 6,
+    "maxPossible": 7,
     "perRound": {
-      "R1": 6,
+      "R1": 5,
       "R2": 2,
       "CF": 0,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Pword",
-    "total": 8,
-    "correctWinners": 5,
-    "maxPossible": 8,
-    "perRound": {
-      "R1": 4,
-      "R2": 0,
-      "CF": 4,
       "SCF": 0
     }
   },
@@ -211,6 +235,18 @@
     "perRound": {
       "R1": 5,
       "R2": 2,
+      "CF": 0,
+      "SCF": 0
+    }
+  },
+  {
+    "name": "Markus",
+    "total": 7,
+    "correctWinners": 5,
+    "maxPossible": 7,
+    "perRound": {
+      "R1": 3,
+      "R2": 4,
       "CF": 0,
       "SCF": 0
     }
@@ -252,36 +288,12 @@
     }
   },
   {
-    "name": "Matt Mcpherson",
+    "name": "Chris M",
     "total": 6,
     "correctWinners": 5,
     "maxPossible": 6,
     "perRound": {
       "R1": 4,
-      "R2": 2,
-      "CF": 0,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Hockey Steve",
-    "total": 5,
-    "correctWinners": 5,
-    "maxPossible": 5,
-    "perRound": {
-      "R1": 5,
-      "R2": 0,
-      "CF": 0,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Markus",
-    "total": 5,
-    "correctWinners": 4,
-    "maxPossible": 5,
-    "perRound": {
-      "R1": 3,
       "R2": 2,
       "CF": 0,
       "SCF": 0
@@ -295,18 +307,6 @@
     "perRound": {
       "R1": 3,
       "R2": 2,
-      "CF": 0,
-      "SCF": 0
-    }
-  },
-  {
-    "name": "Chris M",
-    "total": 4,
-    "correctWinners": 4,
-    "maxPossible": 4,
-    "perRound": {
-      "R1": 4,
-      "R2": 0,
       "CF": 0,
       "SCF": 0
     }

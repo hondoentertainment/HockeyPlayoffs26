@@ -9,13 +9,19 @@ import {
   logoutAction,
   setRound1Matchups,
   setSeriesResult,
+  startNextSeason,
+  syncNhl,
   togglePicksLocked,
   updateConfig
 } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams
+}: {
+  searchParams: { ok?: string; error?: string };
+}) {
   if (!(await isAdmin())) redirect("/admin/login");
 
   const [series, config] = await Promise.all([getAllSeries(), getConfig()]);
@@ -26,11 +32,35 @@ export default async function AdminPage() {
   return (
     <section className="space-y-10">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Admin</h1>
+        <h1 className="text-2xl font-bold">{config.SEASON} season</h1>
         <form action={logoutAction}>
           <button className="text-sm text-slate-600 underline">Sign out</button>
         </form>
       </header>
+
+      {searchParams.error && (
+        <p role="alert" className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+          {searchParams.error}
+        </p>
+      )}
+      {searchParams.ok && (
+        <p role="status" className="rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          {searchParams.ok}
+        </p>
+      )}
+
+      <section>
+        <h2 className="text-lg font-semibold mb-1">Update from the NHL</h2>
+        <p className="mb-3 text-sm text-slate-600">
+          Fills in matchups and results that are still empty. It never changes
+          what you entered.
+        </p>
+        <form action={syncNhl}>
+          <button className="rounded bg-playoff px-4 py-2 text-sm font-semibold text-white">
+            Update now
+          </button>
+        </form>
+      </section>
 
       <section>
         <h2 className="text-lg font-semibold mb-3">Round 1 matchups</h2>
@@ -125,9 +155,8 @@ export default async function AdminPage() {
           </button>
         </form>
         <p className="text-xs text-slate-500 mt-2">
-          While locked, individual player pick pages are hidden from the
-          public. (Submissions via /picks are still accepted — enforce that
-          separately if you want a hard lock.)
+          Lock picks before the first game. Until then nobody can see anyone
+          else&apos;s picks, and after that nobody can submit or change them.
         </p>
       </section>
 
@@ -165,6 +194,35 @@ export default async function AdminPage() {
             Save config
           </button>
         </form>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-1">Start the {config.SEASON + 1} season</h2>
+        {byId.get("SCF")!.winner ? (
+          <form action={startNextSeason} className="space-y-3 text-sm">
+            <p className="text-slate-600">
+              Saves the {config.SEASON} standings under Past Seasons, then clears
+              the players, picks, matchups and results. This can&apos;t be undone.
+            </p>
+            <label className="flex flex-wrap items-center gap-2">
+              Type {config.SEASON + 1} to confirm
+              <input
+                name="confirm"
+                required
+                inputMode="numeric"
+                autoComplete="off"
+                className="w-24 rounded border border-slate-300 px-2 py-1"
+              />
+              <button className="rounded bg-red-700 px-3 py-1.5 text-xs font-semibold text-white">
+                Start {config.SEASON + 1}
+              </button>
+            </label>
+          </form>
+        ) : (
+          <p className="text-sm text-slate-600">
+            Available once the Stanley Cup Final has a winner.
+          </p>
+        )}
       </section>
     </section>
   );

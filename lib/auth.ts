@@ -46,12 +46,8 @@ export async function isAdmin(): Promise<boolean> {
 export async function loginAdmin(password: string): Promise<boolean> {
   const expected = process.env.ADMIN_PASSWORD;
   if (!expected) throw new Error("ADMIN_PASSWORD env var is not set");
-  if (password.length !== expected.length) return false;
-  if (
-    !timingSafeEqual(Buffer.from(password), Buffer.from(expected))
-  ) {
-    return false;
-  }
+  const digest = (s: string) => createHmac("sha256", secret()).update(s).digest();
+  if (!timingSafeEqual(digest(password), digest(expected))) return false;
   cookies().set(COOKIE_NAME, makeToken(), {
     httpOnly: true,
     sameSite: "lax",

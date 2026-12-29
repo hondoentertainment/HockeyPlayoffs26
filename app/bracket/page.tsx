@@ -1,5 +1,4 @@
 import { getAllSeries, getConfig } from "@/lib/db";
-import { STANLEY_CUP_FINAL } from "@/lib/playoff-state";
 import { resolveSeries } from "@/lib/scoring";
 import { ROUNDS, ROUND_LABEL, SERIES } from "@/lib/series";
 
@@ -9,20 +8,12 @@ export default async function BracketPage() {
   const [series, config] = await Promise.all([getAllSeries(), getConfig()]);
   const resolved = resolveSeries(series, config);
   const byId = new Map(resolved.map((r) => [r.id, r]));
-  const scf = byId.get("SCF");
 
   return (
     <section>
-      <h1 className="text-2xl font-bold mb-2 text-playoff">Bracket</h1>
-      {scf && !scf.winner && scf.resolvedTeam1 && scf.resolvedTeam2 && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
-          <p className="font-semibold text-playoff">{STANLEY_CUP_FINAL.headline}</p>
-          <p className="text-slate-700">
-            {scf.resolvedTeam1} vs. {scf.resolvedTeam2}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">{STANLEY_CUP_FINAL.nextGame}</p>
-        </div>
-      )}
+      <h1 className="text-2xl font-bold mb-2 text-playoff">
+        {config.SEASON} bracket
+      </h1>
       <div className="grid gap-6 md:grid-cols-4">
         {ROUNDS.map((round) => (
           <div key={round}>
